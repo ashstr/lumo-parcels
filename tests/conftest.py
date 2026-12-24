@@ -1,10 +1,17 @@
-"""Set-up that pytest gives to every test: fresh data and a separate request log."""
+"""Set-up that pytest gives to every test: fresh data and a separate request log.
+
+The tests run with the address-change options on. test_original_api.py covers the API without them.
+"""
+
+import os
 
 import pytest
 from fastapi.testclient import TestClient
 
-from api.data.store import store
-from api.main import app
+os.environ["LUMO_ADDRESS_CHANGE_OPTIONS"] = "on"  # before the API is loaded, because it reads this once
+
+from api.data.store import store  # noqa: E402
+from api.main import app  # noqa: E402
 
 
 @pytest.fixture

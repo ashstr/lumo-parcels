@@ -22,6 +22,12 @@ curl -H "Authorization: Bearer lumo-demo-mila-4c81" http://127.0.0.1:8000/parcel
 
 The data has its own fixed "now", 15 December 2026, so a late parcel is late on every run.
 
+By default you get the original API. Set `LUMO_ADDRESS_CHANGE_OPTIONS=on` to add one endpoint, `GET /parcels/{parcel_id}/address-change-options`, which says whether the delivery address can still be changed.
+
+```bash
+LUMO_ADDRESS_CHANGE_OPTIONS=on uv run uvicorn api.main:app
+```
+
 ## Find your way in the code
 
 Each topic has its own folder in `api/`. In every topic, `endpoints` files hold the URLs and `models.py` holds what goes in and out.
@@ -33,13 +39,14 @@ api/
     parcel.py             the business rules: start here
     parcel_manager.py     what a customer can do with their parcels
     read_endpoints.py     look at a parcel
+    options_endpoint.py   can the address still be changed? (off by default)
     change_endpoints.py   change a delivery, open a claim
     models.py             what goes in and out
     shared_docs.py        spec texts that both endpoint files use
   network/                depots, delivery services and pickup points
   customers/              the caller's profile
   data/                   data.json, and the store that loads it
-  shared/                 token check, errors, request log
+  shared/                 token check, errors, request log, settings
 tests/                    test_scenarios.py shows the API in use
 ```
 

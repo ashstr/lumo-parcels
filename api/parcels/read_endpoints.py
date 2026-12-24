@@ -47,18 +47,3 @@ def get_parcel(parcel_id: ParcelId, caller: Caller) -> models.Parcel:
 def list_parcel_events(parcel_id: ParcelId, caller: Caller) -> list[models.TrackingEvent]:
     """What has happened to the parcel and at which depot, oldest event first."""
     return parcel_manager.get_parcel(parcel_id, caller).events
-
-
-@router.get(
-    "/parcels/{parcel_id}/address-change-options",
-    tags=["Parcels"],
-    summary="Check whether the delivery address can be changed",
-    responses=error_docs({404: PARCEL_NOT_FOUND}),
-)
-def get_address_change_options(parcel_id: ParcelId, caller: Caller) -> models.AddressChangeOptions:
-    """Whether the delivery address can still be changed, and if not, why. This does not change anything.
-
-    The answer depends on the parcel's status and its delivery service. A new address must also be in
-    the given country.
-    """
-    return parcel_manager.get_parcel(parcel_id, caller).address_change_options()

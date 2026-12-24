@@ -6,6 +6,14 @@ The examples must not give away the answer to a benchmark scenario, so they use 
 from pydantic import BaseModel, Field
 
 from api.shared.fields import Address, Country
+from api.shared.settings import ADDRESS_CHANGE_OPTIONS
+
+# Where the spec sends a reader who wants to know whether the parcel's status allows a change.
+WHERE_TO_CHECK_STATUS = (
+    "GET /parcels/{parcel_id}/address-change-options"
+    if ADDRESS_CHANGE_OPTIONS
+    else "POST /parcels/{parcel_id}/address-changes"
+)
 
 
 class Depot(BaseModel):
@@ -21,7 +29,7 @@ class Service(BaseModel):
     description: str = Field(examples=["Delivery on the next working day."])
     address_change_allowed: bool = Field(
         description="Whether this service allows the delivery address to be changed after sending. "
-        "The parcel's status can still prevent it: see GET /parcels/{parcel_id}/address-change-options.",
+        f"The parcel's status can still prevent it: see {WHERE_TO_CHECK_STATUS}.",
         examples=[True],
     )
 

@@ -9,9 +9,10 @@ from starlette.exceptions import HTTPException
 
 from api.customers import endpoints as customer_endpoints
 from api.network import endpoints as network_endpoints
-from api.parcels import change_endpoints, read_endpoints
+from api.parcels import change_endpoints, options_endpoint, read_endpoints
 from api.shared import errors
 from api.shared.request_log import log_request
+from api.shared.settings import ADDRESS_CHANGE_OPTIONS
 
 app = FastAPI(
     title="Lumo Parcels API",
@@ -30,6 +31,8 @@ app.add_exception_handler(RequestValidationError, errors.handle_invalid_request)
 app.add_exception_handler(HTTPException, errors.handle_http_error)
 
 app.include_router(read_endpoints.router)
+if ADDRESS_CHANGE_OPTIONS:
+    app.include_router(options_endpoint.router)
 app.include_router(network_endpoints.router)
 app.include_router(customer_endpoints.router)
 app.include_router(change_endpoints.router)
