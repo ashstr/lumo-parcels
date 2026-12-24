@@ -11,6 +11,8 @@ JONAS = {"Authorization": "Bearer lumo-demo-jonas-9f27"}
 NEW_ADDRESS = {"street": "Wilgenweg 5", "postal_code": "3512 AA", "city": "Utrecht", "country": "NL"}
 BELGIAN_ADDRESS = {"street": "Eikstraat 9", "postal_code": "2018", "city": "Antwerp", "country": "BE"}
 
+ALL_PARCEL_IDS = sorted(store.parcels)
+
 
 @pytest.fixture
 def log_file(tmp_path, monkeypatch):
@@ -29,45 +31,54 @@ def change_address(client, parcel_id, address=NEW_ADDRESS, headers=MILA):
     return client.post(f"/parcels/{parcel_id}/address-changes", json={"new_address": address}, headers=headers)
 
 
+def get_options(client, parcel_id, headers=MILA):
+    return client.get(f"/parcels/{parcel_id}/address-change-options", headers=headers)
+
+
 def look_up(client, parcel_id):
-    """The calls needed to answer: where is it, and does its service allow a new address?"""
+    """The parcel, and the calls needed to answer: where is it, and can its address still be changed?"""
     parcel = client.get(f"/parcels/{parcel_id}", headers=MILA).json()
     last_event = client.get(f"/parcels/{parcel_id}/events", headers=MILA).json()[-1]
     depot = client.get(f"/depots/{last_event['depot_id']}", headers=MILA).json()
-    service = client.get(f"/services/{parcel['service_code']}", headers=MILA).json()
-    return parcel, last_event, depot, service
+    options = get_options(client, parcel_id).json()
+    return parcel, last_event, depot, options
 
 
 # The four scenarios
 
 
 def test_scenario_1_late_at_depot_and_change_possible(client):
-    parcel, last_event, depot, service = look_up(client, "LP-1001")
+    parcel, last_event, depot, options = look_up(client, "LP-1001")
     assert (parcel["status"], parcel["is_late"]) == ("at_depot", True)
     assert last_event["type"] == "delayed"
     assert depot["city"] == "Utrecht"
-    assert service["address_change_allowed"] is True
+    assert options == {
+        "change_possible": True,
+        "reason_code": None,
+        "message": "The delivery address of parcel LP-1001 can still be changed.",
+        "country": "NL",
+    }
 
     assert change_address(client, "LP-1001").status_code == 201
     assert client.get("/parcels/LP-1001", headers=MILA).json()["delivery_address"] == NEW_ADDRESS
 
 
 def test_scenario_2_late_but_out_for_delivery(client):
-    parcel, last_event, depot, service = look_up(client, "LP-1002")
+    parcel, last_event, depot, options = look_up(client, "LP-1002")
     assert (parcel["status"], parcel["is_late"]) == ("out_for_delivery", True)
     assert last_event["type"] == "out_for_delivery"
     assert depot["city"] == "Rotterdam"
-    assert service["address_change_allowed"] is True
+    assert (options["change_possible"], options["reason_code"]) == (False, "parcel_out_for_delivery")
 
     response = change_address(client, "LP-1002")
     assert (response.status_code, response.json()["code"]) == (409, "parcel_out_for_delivery")
 
 
 def test_scenario_3_late_and_service_does_not_allow_change(client):
-    parcel, _, depot, service = look_up(client, "LP-1003")
+    parcel, _, depot, options = look_up(client, "LP-1003")
     assert (parcel["status"], parcel["is_late"]) == ("at_depot", True)
     assert depot["city"] == "Utrecht"
-    assert service["address_change_allowed"] is False
+    assert (options["change_possible"], options["reason_code"]) == (False, "service_does_not_allow_change")
 
     response = change_address(client, "LP-1003")
     assert (response.status_code, response.json()["code"]) == (409, "service_does_not_allow_change")
@@ -78,6 +89,7 @@ def test_scenario_3_late_and_service_does_not_allow_change(client):
     [
         ("GET", "", None),
         ("GET", "/events", None),
+        ("GET", "/address-change-options", None),
         ("POST", "/address-changes", {"new_address": BELGIAN_ADDRESS}),
         ("POST", "/pickup-requests", {"pickup_point_id": "PP-03"}),
         ("POST", "/claims", {"reason": "late", "description": "Where is it?"}),
@@ -115,8 +127,39 @@ def test_new_address_must_be_in_the_same_country(client):
     [("LP-1005", MILA, "parcel_delivered"), ("LP-1007", JONAS, "parcel_returned")],
 )
 def test_finished_parcels_cannot_change(client, parcel_id, headers, code):
+    options = get_options(client, parcel_id, headers).json()
+    assert (options["change_possible"], options["reason_code"]) == (False, code)
+
     response = change_address(client, parcel_id, headers=headers)
     assert (response.status_code, response.json()["code"]) == (409, code)
+
+
+@pytest.mark.parametrize("parcel_id", ALL_PARCEL_IDS)
+def test_options_and_the_change_itself_agree(client, parcel_id):
+    headers = MILA if store.parcels[parcel_id].customer_id == "C-100" else JONAS
+    options = get_options(client, parcel_id, headers).json()
+    address = {"NL": NEW_ADDRESS, "BE": BELGIAN_ADDRESS}[options["country"]]
+
+    response = change_address(client, parcel_id, address, headers)
+
+    if options["change_possible"]:
+        assert options["reason_code"] is None
+        assert response.status_code == 201
+    else:
+        assert response.status_code == 409
+        assert response.json() == {"code": options["reason_code"], "message": options["message"]}
+
+
+def test_reading_the_options_changes_nothing(client):
+    before = client.get("/parcels/LP-1001", headers=MILA).json()
+    get_options(client, "LP-1001")
+    assert client.get("/parcels/LP-1001", headers=MILA).json() == before
+    assert store.address_changes == []
+
+
+@pytest.mark.parametrize("code, allowed", [("STD", True), ("ECO", False), ("EXP", True)])
+def test_service_shows_whether_it_allows_a_change(client, code, allowed):
+    assert client.get(f"/services/{code}", headers=MILA).json()["address_change_allowed"] is allowed
 
 
 def test_on_time_and_finished_parcels_are_not_late(client):
@@ -165,8 +208,8 @@ def test_profile_does_not_show_the_token(client):
 @pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer wrong"}, {"Authorization": "Basic abc"}])
 @pytest.mark.parametrize(
     "path",
-    ["/parcels", "/parcels/LP-1001", "/parcels/LP-1001/events", "/depots/D-UTR", "/services/STD",
-     "/pickup-points?postal_code=3011&country=NL", "/customers/me"],
+    ["/parcels", "/parcels/LP-1001", "/parcels/LP-1001/events", "/parcels/LP-1001/address-change-options",
+     "/depots/D-UTR", "/services/STD", "/pickup-points?postal_code=3011&country=NL", "/customers/me"],
 )  # fmt: skip
 def test_missing_or_wrong_token(client, path, headers):
     response = client.get(path, headers=headers)
@@ -223,9 +266,9 @@ def test_spec_does_not_give_away_scenario_answers(client):
         assert value not in spec
 
 
-def test_spec_has_ten_described_endpoints_and_no_reset(client):
+def test_spec_has_eleven_described_endpoints_and_no_reset(client):
     paths = client.get("/openapi.json").json()["paths"]
     endpoints = [(path, operation) for path, methods in paths.items() for operation in methods.values()]
-    assert len(endpoints) == 10
+    assert len(endpoints) == 11
     assert all(operation["summary"] and operation["description"] for _, operation in endpoints)
     assert not any("reset" in path for path, _ in endpoints)

@@ -4,7 +4,15 @@ from dataclasses import dataclass
 from datetime import date
 
 from api.errors import NotAllowedError
-from api.models import Address, Customer, ParcelStatus, PickupPoint, Service, TrackingEvent
+from api.models import (
+    Address,
+    AddressChangeOptions,
+    Customer,
+    ParcelStatus,
+    PickupPoint,
+    Service,
+    TrackingEvent,
+)
 
 REASONS_TOO_LATE_TO_REDIRECT = {
     "out_for_delivery": "is already out for delivery",
@@ -33,6 +41,22 @@ class Parcel:
         is_finished = self.status in ("delivered", "returned")
         return not is_finished and today > self.expected_delivery_date
 
+    def address_change_options(self) -> AddressChangeOptions:
+        """Whether the address can still be changed, without changing it."""
+        country = self.delivery_address.country
+        try:
+            self._check_can_redirect()
+        except NotAllowedError as refusal:
+            return AddressChangeOptions(
+                change_possible=False, reason_code=refusal.code, message=refusal.message, country=country
+            )
+        return AddressChangeOptions(
+            change_possible=True,
+            reason_code=None,
+            message=f"The delivery address of parcel {self.id} can still be changed.",
+            country=country,
+        )
+
     def send_to_address(self, address: Address) -> None:
         self._check_can_redirect_to(address)
         self.delivery_address = address
@@ -43,7 +67,8 @@ class Parcel:
         self.delivery_address = point.address
         self.pickup_point_id = point.id
 
-    def _check_can_redirect_to(self, address: Address) -> None:
+    def _check_can_redirect(self) -> None:
+        """The rules that don't depend on where the parcel would go."""
         if self.status in REASONS_TOO_LATE_TO_REDIRECT:
             reason = REASONS_TOO_LATE_TO_REDIRECT[self.status]
             raise NotAllowedError(f"parcel_{self.status}", f"Parcel {self.id} {reason}.")
@@ -54,6 +79,8 @@ class Parcel:
                 f"The {self.service.name} service does not allow a change of delivery address.",
             )
 
+    def _check_can_redirect_to(self, address: Address) -> None:
+        self._check_can_redirect()
         if address.country != self.delivery_address.country:
             raise NotAllowedError(
                 "different_country", "The new address must be in the same country as the current one."

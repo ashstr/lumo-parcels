@@ -93,7 +93,7 @@ class Service(BaseModel):
     description: str = Field(examples=["Delivery on the next working day."])
     address_change_allowed: bool = Field(
         description="Whether this service allows the delivery address to be changed after sending. "
-        "The parcel's status can still prevent it: see POST /parcels/{parcel_id}/address-changes.",
+        "The parcel's status can still prevent it: see GET /parcels/{parcel_id}/address-change-options.",
         examples=[True],
     )
 
@@ -102,6 +102,29 @@ class PickupPoint(BaseModel):
     id: str = Field(examples=["PP-01"])
     name: str = Field(examples=["Bakery De Korenaar"])
     address: Address
+
+
+class AddressChangeOptions(BaseModel):
+    change_possible: bool = Field(
+        description="Whether the delivery address can be changed at this moment.", examples=[True]
+    )
+    reason_code: (
+        Literal[
+            "parcel_out_for_delivery", "parcel_delivered", "parcel_returned", "service_does_not_allow_change"
+        ]
+        | None
+    ) = Field(
+        description="Why a change is not possible, or null if it is. "
+        "The same code as the error from POST /parcels/{parcel_id}/address-changes.",
+        examples=[None],
+    )
+    message: str = Field(
+        description="The answer in plain words.",
+        examples=["The delivery address of parcel LP-1006 can still be changed."],
+    )
+    country: Country = Field(
+        description="The country the new address must be in, as a two-letter code (ISO 3166-1)."
+    )
 
 
 class NewAddressChange(BaseModel):
