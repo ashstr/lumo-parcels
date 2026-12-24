@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Request logs
+logs/
+
+# macOS
+.DS_Store
+
+# Local Claude Code settings
+.claude/
+CLAUDE.local.md

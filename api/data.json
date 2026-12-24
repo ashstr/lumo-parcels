@@ -1,0 +1,169 @@
+{
+  "now": "2026-12-15T10:00:00+01:00",
+  "customers": [
+    {
+      "id": "C-100",
+      "token": "lumo-demo-mila-4c81",
+      "name": "Mila Verbeek",
+      "email": "mila@example.com",
+      "address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"}
+    },
+    {
+      "id": "C-200",
+      "token": "lumo-demo-jonas-9f27",
+      "name": "Jonas Peeters",
+      "email": "jonas@example.com",
+      "address": {"street": "Kastanjestraat 8", "postal_code": "2000", "city": "Antwerp", "country": "BE"}
+    }
+  ],
+  "depots": [
+    {"id": "D-UTR", "name": "Utrecht Sorting Centre", "city": "Utrecht", "country": "NL"},
+    {"id": "D-RTM", "name": "Rotterdam Delivery Depot", "city": "Rotterdam", "country": "NL"},
+    {"id": "D-ANT", "name": "Antwerp Delivery Depot", "city": "Antwerp", "country": "BE"}
+  ],
+  "services": [
+    {
+      "code": "STD",
+      "name": "Standard",
+      "description": "Delivery in two working days.",
+      "address_change_allowed": true
+    },
+    {
+      "code": "ECO",
+      "name": "Economy",
+      "description": "Low-cost delivery in four working days, to the original address only.",
+      "address_change_allowed": false
+    },
+    {
+      "code": "EXP",
+      "name": "Express",
+      "description": "Delivery on the next working day.",
+      "address_change_allowed": true
+    }
+  ],
+  "pickup_points": [
+    {
+      "id": "PP-01",
+      "name": "Bakery De Korenaar",
+      "address": {"street": "Havenstraat 40", "postal_code": "3024 CD", "city": "Rotterdam", "country": "NL"}
+    },
+    {
+      "id": "PP-02",
+      "name": "Bookshop Bladzijde",
+      "address": {"street": "Domplein 3", "postal_code": "3512 EF", "city": "Utrecht", "country": "NL"}
+    },
+    {
+      "id": "PP-03",
+      "name": "Flower Shop Margriet",
+      "address": {"street": "Schelde 21", "postal_code": "2018", "city": "Antwerp", "country": "BE"}
+    }
+  ],
+  "parcels": [
+    {
+      "id": "LP-1001",
+      "customer_id": "C-100",
+      "sender": "Fern & Pot",
+      "status": "at_depot",
+      "expected_delivery_date": "2026-12-12",
+      "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
+      "delivery_depot_id": "D-RTM",
+      "service_code": "STD",
+      "events": [
+        {"time": "2026-12-10T16:20:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-11T02:10:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
+        {"time": "2026-12-12T06:30:00+01:00", "type": "delayed", "depot_id": "D-UTR", "description": "Delayed at the depot because of a sorting machine fault."}
+      ]
+    },
+    {
+      "id": "LP-1002",
+      "customer_id": "C-100",
+      "sender": "Paper Fox",
+      "status": "out_for_delivery",
+      "expected_delivery_date": "2026-12-14",
+      "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
+      "delivery_depot_id": "D-RTM",
+      "service_code": "STD",
+      "events": [
+        {"time": "2026-12-11T15:05:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-12T01:40:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
+        {"time": "2026-12-14T21:15:00+01:00", "type": "arrived_at_depot", "depot_id": "D-RTM", "description": "Arrived at the depot."},
+        {"time": "2026-12-15T08:10:00+01:00", "type": "out_for_delivery", "depot_id": "D-RTM", "description": "Left the depot with the driver."}
+      ]
+    },
+    {
+      "id": "LP-1003",
+      "customer_id": "C-100",
+      "sender": "Kettle & Co",
+      "status": "at_depot",
+      "expected_delivery_date": "2026-12-13",
+      "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
+      "delivery_depot_id": "D-RTM",
+      "service_code": "ECO",
+      "events": [
+        {"time": "2026-12-09T14:45:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-10T03:25:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
+        {"time": "2026-12-13T07:00:00+01:00", "type": "delayed", "depot_id": "D-UTR", "description": "Delayed at the depot because of high volumes."}
+      ]
+    },
+    {
+      "id": "LP-1004",
+      "customer_id": "C-200",
+      "sender": "Paper Fox",
+      "status": "at_depot",
+      "expected_delivery_date": "2026-12-14",
+      "delivery_address": {"street": "Kastanjestraat 8", "postal_code": "2000", "city": "Antwerp", "country": "BE"},
+      "delivery_depot_id": "D-ANT",
+      "service_code": "STD",
+      "events": [
+        {"time": "2026-12-11T17:30:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-12T04:50:00+01:00", "type": "arrived_at_depot", "depot_id": "D-ANT", "description": "Arrived at the depot."}
+      ]
+    },
+    {
+      "id": "LP-1005",
+      "customer_id": "C-100",
+      "sender": "Fern & Pot",
+      "status": "delivered",
+      "expected_delivery_date": "2026-12-04",
+      "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
+      "delivery_depot_id": "D-RTM",
+      "service_code": "STD",
+      "events": [
+        {"time": "2026-12-02T16:00:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-03T22:30:00+01:00", "type": "arrived_at_depot", "depot_id": "D-RTM", "description": "Arrived at the depot."},
+        {"time": "2026-12-04T08:00:00+01:00", "type": "out_for_delivery", "depot_id": "D-RTM", "description": "Left the depot with the driver."},
+        {"time": "2026-12-04T13:20:00+01:00", "type": "delivered", "depot_id": null, "description": "Delivered to the address."}
+      ]
+    },
+    {
+      "id": "LP-1006",
+      "customer_id": "C-100",
+      "sender": "Wool Harbour",
+      "status": "in_transit",
+      "expected_delivery_date": "2026-12-15",
+      "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
+      "delivery_depot_id": "D-RTM",
+      "service_code": "EXP",
+      "events": [
+        {"time": "2026-12-14T15:10:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-15T01:30:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
+        {"time": "2026-12-15T09:15:00+01:00", "type": "departed_depot", "depot_id": "D-UTR", "description": "Left the depot for the delivery depot."}
+      ]
+    },
+    {
+      "id": "LP-1007",
+      "customer_id": "C-200",
+      "sender": "Kettle & Co",
+      "status": "returned",
+      "expected_delivery_date": "2026-12-08",
+      "delivery_address": {"street": "Kastanjestraat 8", "postal_code": "2000", "city": "Antwerp", "country": "BE"},
+      "delivery_depot_id": "D-ANT",
+      "service_code": "STD",
+      "events": [
+        {"time": "2026-12-05T12:00:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
+        {"time": "2026-12-08T09:00:00+01:00", "type": "out_for_delivery", "depot_id": "D-ANT", "description": "Left the depot with the driver."},
+        {"time": "2026-12-11T11:00:00+01:00", "type": "returned", "depot_id": null, "description": "Returned to the sender after a failed delivery."}
+      ]
+    }
+  ]
+}
