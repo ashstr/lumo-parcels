@@ -14,13 +14,43 @@ You need [uv](https://docs.astral.sh/uv/).
 uv run uvicorn api.main:app
 ```
 
-The docs are at http://127.0.0.1:8000/docs and the spec is at http://127.0.0.1:8000/openapi.json. The demo tokens are in [api/data.json](api/data.json):
+The docs are at http://127.0.0.1:8000/docs and the spec is at http://127.0.0.1:8000/openapi.json. The demo tokens are in [api/data/data.json](api/data/data.json):
 
 ```bash
 curl -H "Authorization: Bearer lumo-demo-mila-4c81" http://127.0.0.1:8000/parcels/LP-1001
 ```
 
 The data has its own fixed "now", 15 December 2026, so a late parcel is late on every run.
+
+## Find your way in the code
+
+Each topic has its own folder in `api/`. In every topic, `endpoints` files hold the URLs and `models.py` holds what goes in and out.
+
+```
+api/
+  main.py                 puts the API together
+  parcels/                the main topic
+    parcel.py             the business rules: start here
+    parcel_manager.py     what a customer can do with their parcels
+    read_endpoints.py     look at a parcel
+    change_endpoints.py   change a delivery, open a claim
+    models.py             what goes in and out
+    shared_docs.py        spec texts that both endpoint files use
+  network/                depots, delivery services and pickup points
+  customers/              the caller's profile
+  data/                   data.json, and the store that loads it
+  shared/                 token check, errors, request log
+tests/                    test_scenarios.py shows the API in use
+```
+
+A request to change an address goes through these files, in this order:
+
+1. `shared/auth.py` finds the customer that belongs to the token.
+2. `parcels/change_endpoints.py` receives the request.
+3. `parcels/parcel_manager.py` finds the parcel and checks that it is the customer's.
+4. `parcels/parcel.py` checks the rules and changes the address.
+
+If a rule refuses, `shared/errors.py` turns that into the error response.
 
 ## Reset the data
 

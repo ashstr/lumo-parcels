@@ -3,16 +3,11 @@
 from dataclasses import dataclass
 from datetime import date
 
-from api.errors import NotAllowedError
-from api.models import (
-    Address,
-    AddressChangeOptions,
-    Customer,
-    ParcelStatus,
-    PickupPoint,
-    Service,
-    TrackingEvent,
-)
+from api.customers.models import Customer
+from api.network.models import PickupPoint, Service
+from api.parcels.models import AddressChangeOptions, ParcelStatus, TrackingEvent
+from api.shared.errors import NotAllowedError
+from api.shared.fields import Address
 
 REASONS_TOO_LATE_TO_REDIRECT = {
     "out_for_delivery": "is already out for delivery",

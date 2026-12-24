@@ -1,17 +1,17 @@
 """What a customer can do with their parcels."""
 
-from api.errors import NotFoundError
-from api.models import (
+from api.customers.models import Customer
+from api.data.store import Store, store
+from api.parcels.models import (
     AddressChange,
     Claim,
-    Customer,
     NewAddressChange,
     NewClaim,
     NewPickupRequest,
     PickupRequest,
 )
-from api.parcel import Parcel
-from api.store import Store
+from api.parcels.parcel import Parcel
+from api.shared.errors import NotFoundError
 
 
 class ParcelManager:
@@ -71,3 +71,6 @@ class ParcelManager:
         )
         self.store.claims.append(claim)
         return claim
+
+
+parcel_manager = ParcelManager(store)  # used by all parcel endpoints

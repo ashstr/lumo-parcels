@@ -2,7 +2,7 @@
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import Request
@@ -16,7 +16,7 @@ async def log_request(request: Request, call_next):
         return response
     finally:
         entry = {
-            "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
             "method": request.method,
             "path": request.url.path,  # without the query string
             "caller": getattr(request.state, "caller", None),  # customer ID, never the token

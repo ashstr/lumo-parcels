@@ -1,37 +1,14 @@
-"""What goes in and out of the API. The descriptions and examples end up in the OpenAPI spec.
+"""What goes in and out of the parcel endpoints. The rules are in parcel.py.
 
 The examples must not give away the answer to a benchmark scenario, so they use other records.
 """
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Country = Annotated[
-    str, Field(pattern="^[A-Z]{2}$", description="Two-letter country code (ISO 3166-1).", examples=["NL"])
-]
-Text = Annotated[str, Field(min_length=1)]
-
-
-class Error(BaseModel):
-    code: str = Field(description="Stable code for the kind of error.", examples=["parcel_not_found"])
-    message: str = Field(description="What went wrong, in plain words.", examples=["Parcel LP-9999 was not found."])
-
-
-class Address(BaseModel):
-    street: Text = Field(description="Street and house number.", examples=["Lindelaan 12"])
-    postal_code: Text = Field(examples=["3011 AB"])
-    city: Text = Field(examples=["Rotterdam"])
-    country: Country
-
-
-class Customer(BaseModel):
-    id: str = Field(examples=["C-100"])
-    name: str = Field(examples=["Mila Verbeek"])
-    email: str = Field(examples=["mila@example.com"])
-    address: Address = Field(description="The customer's home address.")
-
+from api.shared.fields import Address, Country, Text
 
 ParcelStatus = Literal["in_transit", "at_depot", "out_for_delivery", "delivered", "returned"]
 
@@ -78,30 +55,6 @@ class TrackingEvent(BaseModel):
         examples=["D-ANT"],
     )
     description: str = Field(examples=["Arrived at the depot."])
-
-
-class Depot(BaseModel):
-    id: str = Field(examples=["D-ANT"])
-    name: str = Field(examples=["Antwerp Delivery Depot"])
-    city: str = Field(examples=["Antwerp"])
-    country: Country
-
-
-class Service(BaseModel):
-    code: str = Field(examples=["EXP"])
-    name: str = Field(examples=["Express"])
-    description: str = Field(examples=["Delivery on the next working day."])
-    address_change_allowed: bool = Field(
-        description="Whether this service allows the delivery address to be changed after sending. "
-        "The parcel's status can still prevent it: see GET /parcels/{parcel_id}/address-change-options.",
-        examples=[True],
-    )
-
-
-class PickupPoint(BaseModel):
-    id: str = Field(examples=["PP-01"])
-    name: str = Field(examples=["Bakery De Korenaar"])
-    address: Address
 
 
 class AddressChangeOptions(BaseModel):

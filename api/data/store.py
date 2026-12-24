@@ -4,18 +4,11 @@ import json
 from datetime import date, datetime
 from pathlib import Path
 
-from api.models import (
-    Address,
-    AddressChange,
-    Claim,
-    Customer,
-    Depot,
-    PickupPoint,
-    PickupRequest,
-    Service,
-    TrackingEvent,
-)
-from api.parcel import Parcel
+from api.customers.models import Customer
+from api.network.models import Depot, PickupPoint, Service
+from api.parcels.models import AddressChange, Claim, PickupRequest, TrackingEvent
+from api.parcels.parcel import Parcel
+from api.shared.fields import Address
 
 DATA_FILE = Path(__file__).parent / "data.json"
 
@@ -54,3 +47,6 @@ class Store:
             service=self.services[row["service_code"]],
             events=[TrackingEvent(**event) for event in row["events"]],
         )
+
+
+store = Store()  # the one store that the whole API uses
