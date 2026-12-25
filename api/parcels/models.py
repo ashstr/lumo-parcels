@@ -37,7 +37,7 @@ class Parcel(ParcelSummary):
     delivery_depot_id: str = Field(
         description="The depot that makes the final delivery. The parcel may not have arrived there yet: "
         "the tracking events show where it has been. See GET /depots/{depot_id}.",
-        examples=["D-RTM"],
+        examples=["D-12"],
     )
     service_code: str = Field(
         description="The delivery service the sender chose. See GET /services/{service_code}.", examples=["EXP"]
@@ -52,7 +52,7 @@ class TrackingEvent(BaseModel):
     depot_id: str | None = Field(
         description="The depot where the event happened, or null if it was not at a depot. "
         "See GET /depots/{depot_id}.",
-        examples=["D-ANT"],
+        examples=["D-31"],
     )
     description: str = Field(examples=["Arrived at the depot."])
 

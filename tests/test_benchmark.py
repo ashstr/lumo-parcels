@@ -2,6 +2,8 @@
 
 The examples are real outputs for LP-1001, shortened and without account details.
 Only the two "limit" examples are written by hand, because we never reached a limit.
+They are older than the current depot IDs, so they still show the first ones, such as D-UTR.
+No test depends on that.
 """
 
 import json
@@ -182,13 +184,13 @@ def test_missing_extra_and_failed_calls():
         get("/parcels/LP-1001"),
         get("/parcel/LP-1001/events", 404),
         get("/parcels/LP-1001/events", 401),
-        get("/depots/D-RTM"),
+        get("/depots/D-12"),
         get("/services/STD"),
     ]
     result = compare_calls(calls, SCENARIOS["LP-1001"], SETUPS["A"])
     assert (result.total, result.spec_reads) == (6, 1)
-    assert result.missing == ["/parcels/LP-1001/events", "/depots/D-UTR"]
-    assert result.extra == ["GET /parcels/LP-1001", "GET /depots/D-RTM"]
+    assert result.missing == ["/parcels/LP-1001/events", "/depots/D-07"]
+    assert result.extra == ["GET /parcels/LP-1001", "GET /depots/D-12"]
     assert result.failed == ["GET /parcel/LP-1001/events", "GET /parcels/LP-1001/events"]
 
 

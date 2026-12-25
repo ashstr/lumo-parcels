@@ -17,7 +17,7 @@ WHERE_TO_CHECK_STATUS = (
 
 
 class Depot(BaseModel):
-    id: str = Field(examples=["D-ANT"])
+    id: str = Field(examples=["D-31"])
     name: str = Field(examples=["Antwerp Delivery Depot"])
     city: str = Field(examples=["Antwerp"])
     country: Country

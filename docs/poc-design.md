@@ -1,4 +1,4 @@
-# POC design (v6)
+# POC design (v7)
 
 ## The question we test
 
@@ -89,8 +89,8 @@ This is how a developer who knows the API would answer the question for LP-1001,
 | Step | Call | What it gives | Needed for |
 |---|---|---|---|
 | 1 | `GET /parcels/LP-1001` | `status` is `at_depot`, `service_code` is `STD` | Can it change? |
-| 2 | `GET /parcels/LP-1001/events` | The last event was at depot `D-UTR` | Where is it? |
-| 3 | `GET /depots/D-UTR` | The city is Utrecht | Where is it? |
+| 2 | `GET /parcels/LP-1001/events` | The last event was at depot `D-07` | Where is it? |
+| 3 | `GET /depots/D-07` | The city is Utrecht | Where is it? |
 | 4 | `GET /services/STD` | `address_change_allowed` is `true` | Can it change? |
 
 Then two conclusions, which no call gives directly:
@@ -168,6 +168,7 @@ To make checking possible, every setup gets the same instruction to finish with 
 
 - Same user prompt, apart from the one line that says how to reach the API. It gives the date of the data, 15 December 2026, because the agents would otherwise use the real date
 - Same model, settings and time limit for all setups of one agent
+- IDs give nothing away. A depot is `D-07` and not `D-UTR`, because in a trial an agent read the city from the code and didn't look it up
 - Good descriptions in the OpenAPI spec, so setup A is not handicapped
 - Setup B reuses those same descriptions
 - The tool in setup C that changes the address uses the API's own description of that call, word for word. A and B see that text too. Apart from that, C gives no hints about the rule

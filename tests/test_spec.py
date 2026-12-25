@@ -3,7 +3,7 @@
 
 def test_spec_does_not_give_away_scenario_answers(client):
     spec = client.get("/openapi.json").text
-    for value in ["LP-1001", "LP-1002", "LP-1003", "LP-1004", "D-UTR", "Utrecht", '"STD"', '"ECO"']:
+    for value in ["LP-1001", "LP-1002", "LP-1003", "LP-1004", "D-07", "Utrecht", '"STD"', '"ECO"']:
         assert value not in spec
 
 

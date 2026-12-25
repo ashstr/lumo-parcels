@@ -171,7 +171,7 @@ def test_the_server_uses_only_the_original_endpoints(server, log_file):
     call_tool(server, "get_parcel_overview", parcel_id="LP-1001")
     paths = [json.loads(line)["path"] for line in log_file.read_text().splitlines()]
     assert sorted(paths) == [
-        "/depots/D-RTM", "/depots/D-UTR", "/parcels/LP-1001", "/parcels/LP-1001/events", "/services/STD"
+        "/depots/D-07", "/depots/D-12", "/parcels/LP-1001", "/parcels/LP-1001/events", "/services/STD"
     ]  # fmt: skip
 
 

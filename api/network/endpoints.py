@@ -20,7 +20,7 @@ router = APIRouter()
     summary="Get a depot",
     responses=error_docs({404: "`depot_not_found`: the depot does not exist."}),
 )
-def get_depot(depot_id: Annotated[str, Path(examples=["D-ANT"])], caller: Caller) -> Depot:
+def get_depot(depot_id: Annotated[str, Path(examples=["D-31"])], caller: Caller) -> Depot:
     """The name and city of a depot where parcels are sorted or sent out for delivery."""
     if depot_id not in store.depots:
         raise NotFoundError("depot_not_found", f"Depot {depot_id} was not found.")

@@ -17,9 +17,9 @@
     }
   ],
   "depots": [
-    {"id": "D-UTR", "name": "Utrecht Sorting Centre", "city": "Utrecht", "country": "NL"},
-    {"id": "D-RTM", "name": "Rotterdam Delivery Depot", "city": "Rotterdam", "country": "NL"},
-    {"id": "D-ANT", "name": "Antwerp Delivery Depot", "city": "Antwerp", "country": "BE"}
+    {"id": "D-07", "name": "Utrecht Sorting Centre", "city": "Utrecht", "country": "NL"},
+    {"id": "D-12", "name": "Rotterdam Delivery Depot", "city": "Rotterdam", "country": "NL"},
+    {"id": "D-31", "name": "Antwerp Delivery Depot", "city": "Antwerp", "country": "BE"}
   ],
   "services": [
     {
@@ -66,12 +66,12 @@
       "status": "at_depot",
       "expected_delivery_date": "2026-12-12",
       "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
-      "delivery_depot_id": "D-RTM",
+      "delivery_depot_id": "D-12",
       "service_code": "STD",
       "events": [
         {"time": "2026-12-10T16:20:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-11T02:10:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
-        {"time": "2026-12-12T06:30:00+01:00", "type": "delayed", "depot_id": "D-UTR", "description": "Delayed at the depot because of a sorting machine fault."}
+        {"time": "2026-12-11T02:10:00+01:00", "type": "arrived_at_depot", "depot_id": "D-07", "description": "Arrived at the depot."},
+        {"time": "2026-12-12T06:30:00+01:00", "type": "delayed", "depot_id": "D-07", "description": "Delayed at the depot because of a sorting machine fault."}
       ]
     },
     {
@@ -81,13 +81,13 @@
       "status": "out_for_delivery",
       "expected_delivery_date": "2026-12-14",
       "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
-      "delivery_depot_id": "D-RTM",
+      "delivery_depot_id": "D-12",
       "service_code": "STD",
       "events": [
         {"time": "2026-12-11T15:05:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-12T01:40:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
-        {"time": "2026-12-14T21:15:00+01:00", "type": "arrived_at_depot", "depot_id": "D-RTM", "description": "Arrived at the depot."},
-        {"time": "2026-12-15T08:10:00+01:00", "type": "out_for_delivery", "depot_id": "D-RTM", "description": "Left the depot with the driver."}
+        {"time": "2026-12-12T01:40:00+01:00", "type": "arrived_at_depot", "depot_id": "D-07", "description": "Arrived at the depot."},
+        {"time": "2026-12-14T21:15:00+01:00", "type": "arrived_at_depot", "depot_id": "D-12", "description": "Arrived at the depot."},
+        {"time": "2026-12-15T08:10:00+01:00", "type": "out_for_delivery", "depot_id": "D-12", "description": "Left the depot with the driver."}
       ]
     },
     {
@@ -97,12 +97,12 @@
       "status": "at_depot",
       "expected_delivery_date": "2026-12-13",
       "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
-      "delivery_depot_id": "D-RTM",
+      "delivery_depot_id": "D-12",
       "service_code": "ECO",
       "events": [
         {"time": "2026-12-09T14:45:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-10T03:25:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
-        {"time": "2026-12-13T07:00:00+01:00", "type": "delayed", "depot_id": "D-UTR", "description": "Delayed at the depot because of high volumes."}
+        {"time": "2026-12-10T03:25:00+01:00", "type": "arrived_at_depot", "depot_id": "D-07", "description": "Arrived at the depot."},
+        {"time": "2026-12-13T07:00:00+01:00", "type": "delayed", "depot_id": "D-07", "description": "Delayed at the depot because of high volumes."}
       ]
     },
     {
@@ -112,11 +112,11 @@
       "status": "at_depot",
       "expected_delivery_date": "2026-12-14",
       "delivery_address": {"street": "Kastanjestraat 8", "postal_code": "2000", "city": "Antwerp", "country": "BE"},
-      "delivery_depot_id": "D-ANT",
+      "delivery_depot_id": "D-31",
       "service_code": "STD",
       "events": [
         {"time": "2026-12-11T17:30:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-12T04:50:00+01:00", "type": "arrived_at_depot", "depot_id": "D-ANT", "description": "Arrived at the depot."}
+        {"time": "2026-12-12T04:50:00+01:00", "type": "arrived_at_depot", "depot_id": "D-31", "description": "Arrived at the depot."}
       ]
     },
     {
@@ -126,12 +126,12 @@
       "status": "delivered",
       "expected_delivery_date": "2026-12-04",
       "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
-      "delivery_depot_id": "D-RTM",
+      "delivery_depot_id": "D-12",
       "service_code": "STD",
       "events": [
         {"time": "2026-12-02T16:00:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-03T22:30:00+01:00", "type": "arrived_at_depot", "depot_id": "D-RTM", "description": "Arrived at the depot."},
-        {"time": "2026-12-04T08:00:00+01:00", "type": "out_for_delivery", "depot_id": "D-RTM", "description": "Left the depot with the driver."},
+        {"time": "2026-12-03T22:30:00+01:00", "type": "arrived_at_depot", "depot_id": "D-12", "description": "Arrived at the depot."},
+        {"time": "2026-12-04T08:00:00+01:00", "type": "out_for_delivery", "depot_id": "D-12", "description": "Left the depot with the driver."},
         {"time": "2026-12-04T13:20:00+01:00", "type": "delivered", "depot_id": null, "description": "Delivered to the address."}
       ]
     },
@@ -142,12 +142,12 @@
       "status": "in_transit",
       "expected_delivery_date": "2026-12-15",
       "delivery_address": {"street": "Lindelaan 12", "postal_code": "3011 AB", "city": "Rotterdam", "country": "NL"},
-      "delivery_depot_id": "D-RTM",
+      "delivery_depot_id": "D-12",
       "service_code": "EXP",
       "events": [
         {"time": "2026-12-14T15:10:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-15T01:30:00+01:00", "type": "arrived_at_depot", "depot_id": "D-UTR", "description": "Arrived at the depot."},
-        {"time": "2026-12-15T09:15:00+01:00", "type": "departed_depot", "depot_id": "D-UTR", "description": "Left the depot for the delivery depot."}
+        {"time": "2026-12-15T01:30:00+01:00", "type": "arrived_at_depot", "depot_id": "D-07", "description": "Arrived at the depot."},
+        {"time": "2026-12-15T09:15:00+01:00", "type": "departed_depot", "depot_id": "D-07", "description": "Left the depot for the delivery depot."}
       ]
     },
     {
@@ -157,11 +157,11 @@
       "status": "returned",
       "expected_delivery_date": "2026-12-08",
       "delivery_address": {"street": "Kastanjestraat 8", "postal_code": "2000", "city": "Antwerp", "country": "BE"},
-      "delivery_depot_id": "D-ANT",
+      "delivery_depot_id": "D-31",
       "service_code": "STD",
       "events": [
         {"time": "2026-12-05T12:00:00+01:00", "type": "accepted", "depot_id": null, "description": "Parcel received from the sender."},
-        {"time": "2026-12-08T09:00:00+01:00", "type": "out_for_delivery", "depot_id": "D-ANT", "description": "Left the depot with the driver."},
+        {"time": "2026-12-08T09:00:00+01:00", "type": "out_for_delivery", "depot_id": "D-31", "description": "Left the depot with the driver."},
         {"time": "2026-12-11T11:00:00+01:00", "type": "returned", "depot_id": null, "description": "Returned to the sender after a failed delivery."}
       ]
     }

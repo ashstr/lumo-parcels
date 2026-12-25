@@ -12,7 +12,7 @@ from helpers import JONAS, MILA, change_address
 @pytest.mark.parametrize(
     "path",
     ["/parcels", "/parcels/LP-1001", "/parcels/LP-1001/events", "/parcels/LP-1001/address-change-options",
-     "/depots/D-UTR", "/services/STD", "/pickup-points?postal_code=3011&country=NL", "/customers/me"],
+     "/depots/D-07", "/services/STD", "/pickup-points?postal_code=3011&country=NL", "/customers/me"],
 )  # fmt: skip
 def test_missing_or_wrong_token(client, path, headers):
     response = client.get(path, headers=headers)
