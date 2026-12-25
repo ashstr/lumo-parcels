@@ -4,7 +4,7 @@ A small experiment: does an agent do better when it finds its way through a REST
 
 Lumo Parcels is a made-up delivery company. All people, addresses and parcels are made up too.
 
-So far this repo holds the REST API and one MCP server with tools built around what a customer wants. The design is in [docs/poc-design.md](docs/poc-design.md).
+So far this repo holds the REST API and two MCP servers: one with tools built around what a customer wants, and one that mirrors the API. The design is in [docs/poc-design.md](docs/poc-design.md).
 
 ## Run it
 
@@ -107,6 +107,12 @@ To print the tools in the terminal instead:
 npx @modelcontextprotocol/inspector --cli -e LUMO_API_URL=http://127.0.0.1:8000 -e LUMO_API_TOKEN=lumo-demo-mila-4c81 uv run --directory /path/to/repo python -m mcp_server.server --method tools/list
 ```
 
+### The other server: one tool for each endpoint
+
+`mcp_server/mirror_server.py` turns every endpoint of the API into a tool. It reads the names, descriptions, inputs and outputs from the OpenAPI spec when it starts, so start the API first. It is there to compare: what does it bring to design the tools around the customer instead?
+
+To use it, replace `mcp_server.server` with `mcp_server.mirror_server` in any of the commands or settings above. Use one server at a time, because both are called `lumo-parcels`.
+
 ## Find your way in the code
 
 Each topic has its own folder in `api/`. In every topic, `endpoints` files hold the URLs and `models.py` holds what goes in and out.
@@ -131,7 +137,9 @@ mcp_server/
   tools.py                the tools, one method each: start here
   models.py               what goes in and out of the tools
   api_client.py           the HTTP calls to the API
-tests/                    test_scenarios.py shows the API in use, test_mcp_server.py the tools
+  mirror_server.py        the other server: one tool for each endpoint, made from the spec
+tests/                    test_scenarios.py shows the API in use, test_mcp_server.py the tools,
+                          test_mirror_server.py the one-tool-per-endpoint server
 ```
 
 A request to change an address goes through these files, in this order:
