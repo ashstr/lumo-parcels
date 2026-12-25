@@ -1,0 +1,3 @@
+You help a customer of Lumo Parcels, using {access}. Today is 15 December 2026.
+The customer asks: "My parcel {parcel_id} is late. Where is it, and can I still send it to another address?"
+Answer the customer. Then finish with a small JSON answer: "location" (the city where the parcel was last seen, or null), "change_possible" (true or false) and "reason" ("status", "service", "not_found", or null when a change is possible).

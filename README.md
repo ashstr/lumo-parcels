@@ -4,7 +4,7 @@ A small experiment: does an agent do better when it finds its way through a REST
 
 Lumo Parcels is a made-up delivery company. All people, addresses and parcels are made up too.
 
-So far this repo holds the REST API and two MCP servers: one with tools built around what a customer wants, and one that mirrors the API. The design is in [docs/poc-design.md](docs/poc-design.md).
+So far this repo holds the REST API and two MCP servers: one with tools built around what a customer wants, and one that mirrors the API. A script asks two agents the same question through each of them, and counts what they do. The design is in [docs/poc-design.md](docs/poc-design.md).
 
 ## Run it
 
@@ -113,6 +113,42 @@ npx @modelcontextprotocol/inspector --cli -e LUMO_API_URL=http://127.0.0.1:8000 
 
 To use it, replace `mcp_server.server` with `mcp_server.mirror_server` in any of the commands or settings above. Use one server at a time, because both are called `lumo-parcels`.
 
+## Run the benchmark
+
+The script asks Claude Code and Codex about a parcel, in four setups:
+
+| Setup | The agent gets |
+|---|---|
+| A | A shell and the address of the API and its spec |
+| A+ | The same, but the API has the address-change options endpoint |
+| B | The MCP server with one tool for each endpoint |
+| C | The MCP server with tools built around the customer |
+
+You need a Mac with both agents installed and logged in. The runs use your normal plan, so they count towards its limits.
+
+```bash
+caffeinate -i uv run python -m benchmark.run_round --results /path/to/raw-results
+```
+
+This does one round: 2 agents x 4 setups x 4 parcels = 32 runs, one at a time in a random order. `caffeinate -i` keeps the Mac awake. Choose a folder outside this repo, because the raw output can hold details of your account.
+
+| Option | What it does |
+|---|---|
+| `--parcels LP-1001` | Only these parcels |
+| `--with-empty` | Also one trivial question per agent, without API or tools |
+| `--continue FOLDER` | Do the missing runs of an earlier round, for example after a usage limit |
+
+For each run the script starts a fresh API on a free port, and the agent in a new empty folder without your settings. An agent can use only the tools of its setup and can't read this repo. While a round runs, don't run other servers on your computer that hold answers: with a shell, the agent can reach every local port.
+
+The script stops when Claude Code has used 95% of a usage limit, because it can go on with paid extra usage after that. Codex doesn't report how much is left, so there it stops when the limit is reached.
+
+The scores of a round are in `benchmark/results/`. A few words in those tables:
+
+- **Tool calls**: calls to our tools, or shell commands in A and A+. One command can hold several API calls.
+- **Missing, extra, failed**: API calls next to the list of expected calls in the design. The answer can still be right.
+- **Input tokens**: all input of the whole run, including the part that came from the cache.
+- **Not valid**: the agent didn't start, reached a limit or read our files. Such a run doesn't count. A timeout after 3 minutes, or an answer without the JSON, does count, as wrong.
+
 ## Find your way in the code
 
 Each topic has its own folder in `api/`. In every topic, `endpoints` files hold the URLs and `models.py` holds what goes in and out.
@@ -138,8 +174,19 @@ mcp_server/
   models.py               what goes in and out of the tools
   api_client.py           the HTTP calls to the API
   mirror_server.py        the other server: one tool for each endpoint, made from the spec
+benchmark/
+  run_round.py            does the runs and saves the raw output: start here
+  prompt.txt              the question
+  setups.py               what the agent gets in A, A+, B and C
+  scenarios.py            the four parcels, with the right answers and expected calls
+  agents.py               how to start Claude Code and Codex, and read their output
+  api_process.py          a fresh API for each run
+  score.py                scores a run from its raw output
+  table.py                writes the table of a round
+  results/                one table per round
 tests/                    test_scenarios.py shows the API in use, test_mcp_server.py the tools,
-                          test_mirror_server.py the one-tool-per-endpoint server
+                          test_mirror_server.py the one-tool-per-endpoint server,
+                          test_benchmark.py the scoring
 ```
 
 A request to change an address goes through these files, in this order:
