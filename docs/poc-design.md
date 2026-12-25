@@ -1,10 +1,18 @@
-# POC design (v5)
+# POC design (v6)
 
 ## The question we test
 
 > "My parcel LP-1001 is late. Where is it, and can I still send it to another address?"
 
-The same question and data are used every time.
+The same question and data are used every time. The test has three steps:
+
+| Step | Agent | Reaches the API through | What we get |
+|---|---|---|---|
+| 1 | Claude Code and Codex | REST only | Calls, tokens and right answers |
+| 2 | Claude Code and Codex | MCP | The same numbers |
+| 3 | The normal Claude and ChatGPT apps | MCP | What a consumer sees. No counting |
+
+Steps 1 and 2 use the same agents, so the only difference is the way in. Step 3 matters because most consumers bring a chat app, not a coding agent. The setups below are for steps 1 and 2.
 
 ### Main test: an existing API, unchanged
 
@@ -38,7 +46,7 @@ Two ready-made agents, run by a script without a person in between:
 - **Claude Code**: `claude -p`
 - **Codex**: `codex exec`
 
-They stand in for any outside agent that a customer or partner might bring. We don't write an agent loop.
+We use them because a script can run them and count what they do. With REST they get a shell to make web calls, which makes setup A the best case for REST: most consumers don't have that. With MCP they get only our tools, much like a chat app. We don't write an agent loop.
 
 **We compare the setups within each agent, not Claude Code against Codex.** They have different models and built-in instructions.
 
@@ -149,7 +157,7 @@ The customer only **asks** whether a change is possible. An agent that makes the
 - Input, cached input and output tokens, as reported by the agent
 - Time to answer
 
-Run each agent, setup and scenario 10 times, because models vary: 2 x 4 x 4 x 10 = 320 runs. Start with one run of each to check the script and the cost. Report the spread as well as the average.
+Start with one run of each agent, setup and scenario: 2 x 4 x 4 = 32 runs. Then decide how many repeats are needed, because models vary. Report the spread as well as the average.
 
 Also run each agent with no API at all and a trivial question. That shows how many tokens its built-in instructions use before our setup adds anything.
 
@@ -158,16 +166,16 @@ To make checking possible, every setup gets the same instruction to finish with 
 
 ## Keeping it fair
 
-- Same user prompt, apart from the one line that says how to reach the API
+- Same user prompt, apart from the one line that says how to reach the API. It gives the date of the data, 15 December 2026, because the agents would otherwise use the real date
 - Same model, settings and time limit for all setups of one agent
 - Good descriptions in the OpenAPI spec, so setup A is not handicapped
 - Setup B reuses those same descriptions
-- Setup C gets no hints about the rule in its tool names or descriptions
+- The tool in setup C that changes the address uses the API's own description of that call, word for word. A and B see that text too. Apart from that, C gives no hints about the rule
 - Report the results even if A wins
 
 ## Limits
 
-Claude Code and Codex are coding agents, and good at reading API specs and making web calls. That probably helps setup A. A normal chat app may not be able to call an API directly at all, so the results show the direction and not the exact numbers for a chat app.
+Claude Code and Codex are coding agents, and good at reading API specs and making web calls. That probably helps setup A. A normal chat app usually can't call an API by itself, so the numbers show the direction and not the exact figures for a chat app.
 
 This is a small and tidy API with 10 or 11 endpoints and one main question. It does not prove what happens with hundreds of APIs. It also does not include a gateway.
 
