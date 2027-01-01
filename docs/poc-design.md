@@ -1,4 +1,4 @@
-# POC design (v7)
+# POC design (v8)
 
 ## The question we test
 
@@ -10,7 +10,7 @@ The same question and data are used every time. The test has three steps:
 |---|---|---|---|
 | 1 | Claude Code and Codex | REST only | Calls, tokens and right answers |
 | 2 | Claude Code and Codex | MCP | The same numbers |
-| 3 | The normal Claude and ChatGPT apps | MCP | What a consumer sees. No counting |
+| 3 | The normal Claude app | MCP | What a consumer sees. No counting |
 
 Steps 1 and 2 use the same agents, so the only difference is the way in. Step 3 matters because most consumers bring a chat app, not a coding agent. The setups below are for steps 1 and 2.
 
@@ -157,7 +157,7 @@ The customer only **asks** whether a change is possible. An agent that makes the
 - Input, cached input and output tokens, as reported by the agent
 - Time to answer
 
-Start with one run of each agent, setup and scenario: 2 x 4 x 4 = 32 runs. Then decide how many repeats are needed, because models vary. Report the spread as well as the average.
+One round is one run of each agent, setup and scenario: 2 x 4 x 4 = 32 runs. Models vary, so there were five rounds: 160 runs. Report the spread as well as the average.
 
 Also run each agent with no API at all and a trivial question. That shows how many tokens its built-in instructions use before our setup adds anything.
 
