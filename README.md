@@ -2,9 +2,39 @@
 
 A small experiment: does an agent do better when it finds its way through a REST API by itself, or when it gets tools through MCP? The REST API stays the golden source in every setup.
 
-Lumo Parcels is a made-up delivery company. All people, addresses and parcels are made up too.
+This repo holds a REST API, two MCP servers in front of it, and a script that asks two coding agents the same question in four setups and counts what they do:
 
-So far this repo holds the REST API and two MCP servers: one with tools built around what a customer wants, and one that mirrors the API. A script asks two agents the same question through each of them, and counts what they do. The design is in [docs/poc-design.md](docs/poc-design.md).
+| Setup | The agent gets |
+|---|---|
+| A | A shell, and the address of the API and its spec |
+| B | An MCP server with one tool for each endpoint |
+| C | An MCP server with a few tools built around what a customer wants |
+| A+ | The same as A, but the API has one extra endpoint that says whether the address can still be changed |
+
+The question is: "My parcel LP-1001 is late. Where is it, and can I still send it to another address?" It is asked about four parcels, each in a different situation. The design, with the right answers, is in [docs/poc-design.md](docs/poc-design.md).
+
+**This is an experiment, not production code.** Each MCP server acts for one fixed customer, with a demo token from its settings. There is no login.
+
+Lumo Parcels is a made-up delivery company. All people, addresses, parcels and tokens in this repo are made up too. The tokens only work on this demo API, so they are not a leak.
+
+## Results
+
+The average of five rounds. Each column is 20 runs per agent: 4 parcels, 5 times.
+
+| | A: REST | B: MCP, one tool per endpoint | C: MCP, customer tools | A+: REST, extra endpoint |
+|---|---|---|---|---|
+| Claude Code, right answers | 20 of 20 | 20 of 20 | 20 of 20 | 20 of 20 |
+| Claude Code, input tokens | 48,661 | 15,832 | 9,527 | 56,069 |
+| Claude Code, seconds | 10.7 | 7.5 | 6.0 | 10.7 |
+| Codex, right answers | 20 of 20 | 20 of 20 | 20 of 20 | 16 of 20 |
+| Codex, input tokens | 46,311 | 40,316 | 22,972 | 40,011 |
+| Codex, seconds | 14.7 | 10.8 | 7.9 | 14.1 |
+
+- In A, B and C all answers were right. MCP did not give better answers, but with it the agents needed fewer input tokens and less time.
+- In A+ Codex was wrong 4 times out of 20. That is a sign, not proof.
+- Compare the setups within one agent, not the two agents with each other. They have different models and built-in instructions.
+- Measured on 29 December 2026, with Claude Code 2.1.358 (`claude-opus-5-6`) and Codex 0.180.0 (`gpt-6-luna`). The table of each round, with every run, is in [benchmark/results/](benchmark/results/).
+- The limits: one small API, one main question and two coding agents. Other APIs, questions or agents can give other numbers.
 
 ## Run it
 
@@ -115,14 +145,7 @@ To use it, replace `mcp_server.server` with `mcp_server.mirror_server` in any of
 
 ## Run the benchmark
 
-The script asks Claude Code and Codex about a parcel, in four setups:
-
-| Setup | The agent gets |
-|---|---|
-| A | A shell and the address of the API and its spec |
-| A+ | The same, but the API has the address-change options endpoint |
-| B | The MCP server with one tool for each endpoint |
-| C | The MCP server with tools built around the customer |
+The script asks Claude Code and Codex the question in the four setups described at the top.
 
 You need a Mac with both agents installed and logged in. The runs use your normal plan, so they count towards its limits.
 
