@@ -238,3 +238,7 @@ LUMO_REQUEST_LOG=logs/run-001.jsonl uv run uvicorn api.main:app
 ```bash
 uv run pytest
 ```
+
+## Licence
+
+[MIT](LICENSE)
